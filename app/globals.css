@@ -1,0 +1,337 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Brand Kit — Sohail Chemical & Scientific Stores ─────────────────────
+   Colours sampled directly from the official company profile:
+     deep navy      #1C3A72   (wordmark)
+     scientific blue#2881D3   (logo mark / accent)
+     charcoal       #363435   (logo mark / body text)
+   Change a value here → it reflects across the entire app automatically.
+   ──────────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  :root {
+    /* ── Backgrounds — white and very light grey ── */
+    --background:        210 24% 98%;   /* #F8FAFC  page bg            */
+    --surface:           210 24% 98%;
+    --surface-elevated:  0 0% 100%;     /* #FFFFFF  cards              */
+    --surface-subtle:    212 30% 96%;   /* #F1F4F9  form / inset areas */
+
+    /* ── Text — dark charcoal ── */
+    --foreground:        218 30% 15%;   /* #1B2231  body text          */
+    --foreground-muted:  218 13% 40%;   /* #59616F  secondary          */
+    --foreground-faint:  218 10% 52%;   /* #7B818C  tertiary           */
+
+    /* ── Primary — deep navy #1C3A72 ── */
+    --primary:           219 61% 28%;   /* #1C3A72                     */
+    --primary-foreground:0 0% 100%;
+    --primary-glow:      209 68% 49%;   /* #2881D3                     */
+    --primary-dark:      220 64% 19%;   /* #11214F  deepest navy       */
+
+    /* ── Secondary — bright scientific blue #2881D3 ── */
+    --secondary:         209 68% 49%;   /* #2881D3                     */
+    --secondary-foreground: 0 0% 100%;
+
+    /* ── Accent / tint ── */
+    --accent:            208 64% 95%;   /* #E8F1FA  pale blue wash     */
+    --accent-foreground: 219 61% 28%;
+    --highlight:         209 68% 49%;
+    --highlight-foreground: 0 0% 100%;
+
+    /* ── Muted ── */
+    --muted:             212 26% 95%;   /* #EEF2F7                     */
+    --muted-foreground:  218 13% 42%;   /* #5D6572                     */
+
+    /* ── Border / input ── */
+    --border:            214 26% 89%;   /* #DCE3EC                     */
+    --input:             214 26% 89%;
+    --ring:              209 68% 49%;
+
+    /* ── Semantic ── */
+    --card:              0 0% 100%;
+    --card-foreground:   218 30% 15%;
+    --popover:           0 0% 100%;
+    --popover-foreground:218 30% 15%;
+    --destructive:       0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --success:           152 60% 34%;
+    --warning:           35 88% 45%;
+
+    /* ── Radius — restrained, technical ── */
+    --radius: 0.5rem;
+
+    /* ── Gradients ── */
+    --gradient-hero:    linear-gradient(140deg, hsl(220 64% 19%) 0%, hsl(219 61% 28%) 48%, hsl(212 62% 34%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(219 61% 28%), hsl(209 68% 49%));
+    --gradient-accent:  linear-gradient(135deg, hsl(209 68% 49%), hsl(196 78% 52%));
+    --gradient-wash:    linear-gradient(180deg, hsl(208 64% 97%) 0%, hsl(210 24% 98%) 100%);
+
+    /* ── Shadows — soft, corporate ── */
+    --shadow-card:     0 1px 2px 0 hsl(219 40% 20% / 0.04), 0 4px 16px -4px hsl(219 40% 20% / 0.08);
+    --shadow-elevated: 0 2px 4px 0 hsl(219 40% 20% / 0.05), 0 12px 32px -8px hsl(219 40% 20% / 0.14);
+    --shadow-navy:     0 8px 30px -10px hsl(219 61% 28% / 0.45);
+
+    /* ── Admin sidebar — navy ── */
+    --sidebar-background: 220 64% 15%;
+    --sidebar-foreground: 210 30% 94%;
+    --sidebar-primary:    209 68% 49%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent:     219 50% 22%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border:     219 40% 26%;
+    --sidebar-ring:       209 68% 49%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    /* never allow a stray wide element to scroll the whole page sideways */
+    overflow-x: hidden;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-body), 'Inter', system-ui, sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display), 'Archivo', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: hsl(var(--primary));
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection { background: hsl(209 68% 49% / 0.22); color: hsl(var(--primary-dark)); }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ─── Typography helpers ─── */
+.font-display { font-family: var(--font-display), 'Archivo', system-ui, sans-serif; }
+.font-body    { font-family: var(--font-body), 'Inter', system-ui, sans-serif; }
+
+/* Small uppercase technical label used above section headings */
+.eyebrow {
+  @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary;
+}
+
+/* ─── Surfaces ─── */
+.card-surface {
+  @apply bg-white border border-border rounded-lg;
+  box-shadow: var(--shadow-card);
+}
+.card-hover {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.25s ease;
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-elevated);
+  border-color: hsl(var(--secondary) / 0.45);
+}
+
+/* Legacy alias kept so the admin screens share the same card treatment. */
+.glass-card {
+  @apply bg-white border border-border rounded-lg;
+  box-shadow: var(--shadow-card);
+}
+
+.chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-secondary/25 bg-accent
+         px-3 py-1 text-[11px] font-medium tracking-wide text-primary;
+}
+
+.text-gradient-primary {
+  @apply text-transparent bg-clip-text;
+  background-image: var(--gradient-accent);
+}
+
+/* ─── Laboratory-inspired background patterns ───────────────────────────── */
+
+/* Fine measurement grid, like graph paper on a lab bench */
+.lab-grid {
+  background-image:
+    linear-gradient(hsl(var(--primary) / 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--primary) / 0.055) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.lab-grid-fine {
+  background-image:
+    linear-gradient(hsl(var(--primary) / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--primary) / 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+/* Same grid, tuned for dark navy panels */
+.lab-grid-dark {
+  background-image:
+    linear-gradient(hsl(0 0% 100% / 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(0 0% 100% / 0.055) 1px, transparent 1px);
+  background-size: 46px 46px;
+}
+
+/* Molecular node field */
+.molecule-dots {
+  background-image: radial-gradient(circle, hsl(var(--secondary) / 0.30) 1.4px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+.molecule-dots-dark {
+  background-image: radial-gradient(circle, hsl(0 0% 100% / 0.16) 1.4px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+
+/* Soft radial glow used behind hero + CTA panels */
+.navy-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 78% 12%, hsl(209 68% 49% / 0.30), transparent 62%),
+    radial-gradient(48% 46% at 8% 92%, hsl(196 78% 52% / 0.18), transparent 60%);
+}
+
+/* Thin accent rule under section headings */
+.rule-accent {
+  width: 3rem; height: 3px; border-radius: 2px;
+  background-image: var(--gradient-accent);
+}
+
+/* Masks a fading edge on marquees so logos don't hard-cut */
+.edge-fade {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+/* ─── Scroll reveals ──────────────────────────────────────────────────────
+   Pure CSS, no JavaScript and no observer.
+
+   Chromium drives these off the native scroll timeline (`animation-timeline:
+   view()`), so the reveal tracks the element entering the viewport with zero
+   main-thread work. Browsers without scroll-driven animations simply play the
+   entrance once on load — content is always visible either way, which an
+   observer-based approach cannot guarantee.
+
+   Stagger comes from --reveal-i (index) and --reveal-step (ms).
+   ──────────────────────────────────────────────────────────────────────── */
+
+.reveal {
+  --reveal-i: 0;
+  --reveal-step: 70ms;
+  --reveal-duration: 640ms;
+  --reveal-shift-y: 22px;
+  --reveal-shift-x: 0px;
+  --reveal-scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: reveal-in var(--reveal-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--reveal-i) * var(--reveal-step));
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation-timeline: view();
+      /* Runs as the element enters the viewport, finishing before it is
+         fully in view so nothing is still fading while being read. */
+      animation-range: entry calc(2% + var(--reveal-i) * 1.5%) cover 26%;
+      animation-delay: 0s;
+      animation-fill-mode: both;
+    }
+  }
+}
+
+.reveal-up    { --reveal-shift-y: 22px;  --reveal-shift-x: 0px; }
+.reveal-down  { --reveal-shift-y: -22px; --reveal-shift-x: 0px; }
+.reveal-left  { --reveal-shift-y: 0px;   --reveal-shift-x: 26px; }
+.reveal-right { --reveal-shift-y: 0px;   --reveal-shift-x: -26px; }
+.reveal-none  { --reveal-shift-y: 0px;   --reveal-shift-x: 0px; }
+.reveal-zoom  { --reveal-scale: 0.97; }
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--reveal-shift-x), var(--reveal-shift-y), 0)
+               scale(var(--reveal-scale));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ─── FAQ accordion ──────────────────────────────────────────────────────
+   <details> cannot transition its own open/closed height, so the answer is
+   wrapped and animated instead. Chromium can interpolate to `content` height
+   via `interpolate-size`; elsewhere a short fade keeps it from snapping.
+   ──────────────────────────────────────────────────────────────────────── */
+
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+
+  details.group > .faq-answer {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  details.group[open] > .faq-answer { grid-template-rows: 1fr; }
+  details.group > .faq-answer > * { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.group[open] > .faq-answer {
+    animation: fade-in 260ms ease-out both;
+  }
+}
+
+/* ─── Animations — subtle only ─── */
+.animate-fade-in { animation: fade-in 0.45s ease-out both; }
+.animate-fade-up { animation: fade-up 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.animate-marquee { animation: marquee 42s linear infinite; }
+.animate-marquee:hover { animation-play-state: paused; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ─── Scrollbars ─── */
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+.scrollbar-slim::-webkit-scrollbar { width: 8px; height: 8px; }
+.scrollbar-slim::-webkit-scrollbar-track { background: hsl(var(--muted)); border-radius: 8px; }
+.scrollbar-slim::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.28); border-radius: 8px;
+}
+.scrollbar-slim::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.45); }
+
+/* Keep long technical values (CAS numbers, formulas) from blowing out layout */
+.break-anywhere { overflow-wrap: anywhere; word-break: break-word; }

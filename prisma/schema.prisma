@@ -1,0 +1,228 @@
+// Sohail Chemical & Scientific Stores — data model
+//
+// The store operates as a B2B catalogue and quotation portal: products carry
+// technical specifications but no public pricing, and customers submit Quote
+// Requests instead of placing paid orders.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  name       String
+  email      String   @unique
+  password   String
+  role       Role     @default(Viewer)
+  status     Status   @default(Active)
+  lastActive DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  quoteRequests QuoteRequest[]
+}
+
+model Product {
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  slug        String? @unique
+  category    String
+  subcategory String?
+  shortDesc   String  @default("")
+  description String  @default("")
+
+  /// Manufacturer's model / catalogue number, when the source lists one.
+  model String?
+
+  // ── Technical specification ──
+  // Every field is optional: it is hidden on the product page when empty
+  // rather than being filled with placeholder content.
+  brand       String? // manufacturer / brand
+  formula     String? // chemical formula
+  casNumber   String? // CAS registry number
+  grade       String? // e.g. AR, LR, HPLC, USP
+  purity      String? // purity / concentration
+  packSizes   String[] @default([]) // e.g. ["500 ml", "2.5 L"]
+  origin      String? // country of origin
+  applications String[] @default([])
+  storage     String? // storage instructions
+  safety      String? // safety information
+  moq         String? // minimum order quantity
+  availability Availability @default(OnRequest)
+
+  /// Display price string — e.g. "PKR 1,200", "USD 45 / 500 ml".
+  /// Optional: hidden when empty. Admin-controlled.
+  price String?
+
+  // ── Documents ──
+  datasheetUrl String?
+  msdsUrl      String?
+  coaAvailable Boolean @default(false)
+
+  // ── Free-form additional specs ──
+  specs Spec[]
+
+  // ── Presentation ──
+  icon String @default("FlaskConical")
+
+  /// Main product image. Empty falls back to the category photograph.
+  image    String?
+  imageAlt String?
+
+  /// Ordered gallery. Each entry carries its own alt text so the admin can
+  /// describe every image; `order` drives display sequence.
+  gallery ProductImage[]
+
+  featured Boolean @default(false)
+  active   Boolean @default(true)
+  order    Int     @default(0)
+
+  /// Provenance: page of the supplied price list this product came from.
+  /// Lets the import re-run without creating duplicates of hand-added items.
+  sourcePage Int?
+  packaging  String?
+  unit       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@index([category, subcategory])
+  @@index([active, order])
+  @@index([featured, active])
+}
+
+/// A customer's combined quotation request — the public site's only
+/// transactional flow. Replaces the legacy order/checkout journey.
+model QuoteRequest {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  reference String @unique
+
+  // Requester
+  name             String
+  company          String?
+  email            String
+  phone            String
+  city             String?
+  address          String?
+  preferredContact PreferredContact @default(Email)
+  message          String?
+
+  items  QuoteItem[]
+  status QuoteStatus @default(New)
+
+  /// Internal note added by staff in the admin panel.
+  adminNote String?
+
+  userId String? @db.ObjectId
+  user   User?   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model SocialLink {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  platform  String
+  url       String
+  icon      String
+  label     String
+  active    Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
+  name        String  @unique
+  slug        String? @unique
+  description String  @default("")
+  icon        String  @default("FlaskConical")
+
+  /// Category photograph, used as the fallback image for its products until
+  /// genuine product photography is uploaded.
+  image    String?
+  imageAlt String?
+
+  /// Curated subcategory names offered when editing a product in this category.
+  subcategories String[] @default([])
+
+  /// Chemical categories are quote-only ranges from the company profile and
+  /// carry no imported products.
+  group String @default("equipment")
+
+  featured  Boolean  @default(false)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+type Spec {
+  label String
+  value String
+}
+
+type ProductImage {
+  url   String
+  alt   String?
+  order Int    @default(0)
+}
+
+type QuoteItem {
+  productId String?
+  name      String
+  category  String?
+  /// Manufacturer's model / catalogue number, carried into the enquiry.
+  model    String?
+  qty      Int     @default(1)
+  packSize String?
+  grade    String?
+  notes    String?
+}
+
+enum Role {
+  Admin
+  Operator
+  Viewer
+}
+
+enum Status {
+  Active
+  Suspended
+}
+
+/// Availability shown on the catalogue. Deliberately qualitative — the
+/// profile supplies no stock figures and none are invented.
+enum Availability {
+  InStock
+  OnRequest
+  MadeToOrder
+}
+
+enum QuoteStatus {
+  New
+  InReview
+  Quoted
+  Closed
+}
+
+enum PreferredContact {
+  Email
+  Phone
+  WhatsApp
+}
